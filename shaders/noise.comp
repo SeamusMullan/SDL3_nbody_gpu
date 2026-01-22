@@ -1,0 +1,33 @@
+#version 450
+
+layout(local_size_x = 16, local_size_y = 16, local_size_z = 1) in;
+
+layout(set = 1, binding = 0, rgba8) uniform writeonly image2D outImage;
+
+layout(std140, set = 2, binding = 0) uniform Params {
+	uvec4 data;
+} params;
+
+uint Hash(uvec2 v, uint seed) {
+	uint h = v.x * 1664525u + v.y * 1013904223u + seed * 2654435761u;
+	h ^= (h >> 16);
+	h *= 2246822519u;
+	h ^= (h >> 13);
+	h *= 3266489917u;
+	h ^= (h >> 16);
+	return h;
+}
+
+void main() {
+	uvec2 gid = gl_GlobalInvocationID.xy;
+	uint width = params.data.x;
+	uint height = params.data.y;
+	uint seed = params.data.z;
+	if (gid.x >= width || gid.y >= height) {
+		return;
+	}
+
+	uint h = Hash(gid, seed);
+	float n = float(h) / 4294967295.0;
+	imageStore(outImage, ivec2(gid), vec4(n, n, n, 1.0));
+}

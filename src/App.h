@@ -7,6 +7,7 @@
 class App {
 public:
     App(int argc, char **argv);
+    ~App();
 
     SDL_AppResult Init();
 
@@ -26,7 +27,22 @@ private:
 
     SDL_AppResult OnQuit() const;
 
-    SDL_AppResult OnRender() const;
+    SDL_AppResult OnRender();
 
     SDL_AppResult OnUpdate();
+
+    bool RenderComputeShaders(SDL_GPUCommandBuffer *commandBuffer);
+
+    bool CreateOrResizeIntermediateTexture(int width, int height);
+    bool CreatePipelinesAndSampler();
+
+    SDL_GPUTexture *m_intermediateTexture{};
+    SDL_GPUComputePipeline *m_computePipeline{};
+    SDL_GPUGraphicsPipeline *m_graphicsPipeline{};
+    SDL_GPUShader *m_vertexShader{};
+    SDL_GPUShader *m_fragmentShader{};
+    SDL_GPUSampler *m_sampler{};
+    int m_intermediateWidth{};
+    int m_intermediateHeight{};
+    Uint32 m_frameIndex{};
 };
